@@ -58,7 +58,9 @@ input,textarea{font:inherit;color:inherit}
   -webkit-mask-image:linear-gradient(#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(#000 0,#000 62%,transparent 100%)}
 #txt{will-change:transform;font-weight:650;line-height:1.28;text-align:center;white-space:pre-wrap;word-wrap:break-word;padding:0 10px;
   text-shadow:0 1px 3px rgba(0,0,0,.8)}
-#txt.flip{transform-origin:center}
+#txt .w{transition:opacity .25s}
+#txt .w.rd{opacity:.4}
+.btn[disabled]{pointer-events:none}
 #mark{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;display:flex;justify-content:space-between}
 #mark i{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent}
 #mark i:first-child{border-left:9px solid var(--accent)}
@@ -82,7 +84,10 @@ input,textarea{font:inherit;color:inherit}
 #lvl.on{display:block}
 #lvl b{position:absolute;left:0;right:0;bottom:0;background:var(--ok);height:0}
 #lvl s{position:absolute;left:-2px;right:-2px;height:2px;background:#fff}
-#state{position:absolute;left:14px;top:calc(var(--st) + 8px);font-size:13px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:8px;pointer-events:none}
+#state{font-size:13px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:8px}
+#menuBtn{position:absolute;left:10px;top:calc(var(--st) + 6px);font-size:15px;font-weight:700;color:#fff;background:rgba(40,40,48,.75);padding:7px 12px;border-radius:18px;z-index:5;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sheet{z-index:10}
 
 #count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:140px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
 #count.on{display:flex}
@@ -120,20 +125,21 @@ input,textarea{font:inherit;color:inherit}
   <div class="tip">
     Текст бежит узкой полосой прямо под камерой — глаза почти в объективе.<br>
     Тап по тексту — пауза. Потяни текст пальцем — перемотка.<br>
-    Режим «По голосу»: текст едет, пока говоришь, и ждёт на паузах.<br>
+    Режим «По словам»: телефон слушает тебя и держит под камерой строку, которую ты читаешь.<br>
+    Хочешь родную Камеру iPhone — ⚙︎ → «Сделать окошко с текстом».<br>
     Совет: телефон на штатив подальше — так взгляд ниже камеры не заметен.
   </div>
 </div>
 
 <!-- РЕДАКТОР -->
 <div id="editor" class="screen">
+  <div class="nav"><button class="btn" id="edBack">‹ Назад</button><button class="btn red" id="edGo">Снимать ▶︎</button></div>
   <input id="edTitle" placeholder="Название">
   <textarea id="edText" placeholder="Вставь или напиши текст. Пустая строка — новый абзац."></textarea>
   <div class="count" id="edCount"></div>
   <div class="edbar">
-    <button class="btn" id="edDel">Удалить</button>
-    <button class="btn" id="edBack">Назад</button>
-    <button class="btn red" id="edGo">Снимать</button>
+    <button class="btn" id="edDel">Удалить текст</button>
+    <button class="btn" id="edDone">Скрыть клавиатуру</button>
   </div>
 </div>
 
@@ -143,8 +149,8 @@ input,textarea{font:inherit;color:inherit}
   <div id="msg"></div>
   <div id="win"><div id="txt"></div></div>
   <div id="mark"><i></i><i></i></div>
-  <div id="state">ПАУЗА</div>
-  <div class="topinfo"><div id="timer">0:00</div><div id="lvl"><b></b><s></s></div></div>
+  <button id="menuBtn">‹ Меню</button>
+  <div class="topinfo"><div id="state">ПАУЗА</div><div id="timer">0:00</div><div id="lvl"><b></b><s></s></div></div>
   <div id="count"></div>
   <div class="bar">
     <button class="ib" id="exitBtn" aria-label="Выйти">✕</button>
@@ -158,9 +164,12 @@ input,textarea{font:inherit;color:inherit}
     <div class="grab"></div>
     <h2>Настройки <button class="btn" id="setClose">Готово</button></h2>
     <div class="set"><label>Режим прокрутки</label>
-      <div class="seg" data-k="mode"><button data-v="auto">Сама</button><button data-v="voice">По голосу</button><button data-v="hand">Пальцем</button></div>
-      <div class="hint">«По голосу» — едет, когда говоришь, стоит на паузах. Скорость задаётся кнопками − +.</div>
+      <div class="seg" data-k="mode"><button data-v="words">По словам</button><button data-v="voice">Громкость</button><button data-v="auto">Сама</button><button data-v="hand">Пальцем</button></div>
+      <div class="hint">«По словам» — телефон слушает и держит под камерой ту строку, которую ты сейчас читаешь; прочитанное гаснет. Нужен интернет. Если собьётся — потяни текст пальцем к нужному месту.<br>«Громкость» — едет, пока говоришь, стоит на паузах, скорость кнопками − +.</div>
     </div>
+    <div class="set"><label>Поверх обычной Камеры iPhone</label>
+      <button class="btn blue" id="pipGo" style="width:100%">Сделать окошко с текстом</button>
+      <div class="hint">Текст плавающим окошком поверх родной Камеры — со всеми её режимами (4K60, кинорежим, ProRes).</div></div>
     <div class="set" id="sensRow"><label>Чувствительность к голосу <em id="v_sens"></em></label><input type="range" min="1" max="20" data-k="sens">
       <div class="hint">Белая черта на полоске справа сверху — порог. Говоришь — зелёный должен заходить выше черты.</div></div>
     <div class="set"><label>Размер текста <em id="v_font"></em></label><input type="range" min="18" max="64" data-k="font"></div>
@@ -183,15 +192,36 @@ input,textarea{font:inherit;color:inherit}
 
   <div class="sheet" id="result">
     <div class="grab"></div>
-    <h2>Дубль готов</h2>
+    <h2>Дубль готов <button class="btn" id="resClose">Закрыть</button></h2>
     <video id="resVid" playsinline controls></video>
     <div id="resInfo"></div>
     <div class="edbar">
       <button class="btn blue" id="saveBtn">Сохранить в Фото</button>
       <a class="btn" id="dlBtn" style="text-align:center;text-decoration:none">Скачать файл</a>
       <button class="btn" id="againBtn">Ещё дубль</button>
+      <button class="btn" id="resMenu">В меню</button>
     </div>
     <div class="hint">«Сохранить в Фото» откроет меню «Поделиться» → «Сохранить видео».</div>
+  </div>
+
+  <div class="sheet" id="pipSheet">
+    <div class="grab"></div>
+    <h2>Поверх Камеры <button class="btn" id="pipClose">Закрыть</button></h2>
+    <div class="hint" style="font-size:14px;margin:0 0 12px">
+      1. «Подготовить» — приложение запишет бегущий текст в маленькое видео. Экран не выключай.<br>
+      2. «Открыть окошко» — текст всплывёт отдельным окошком.<br>
+      3. Смахни домой и открой <b>Камеру</b>. Перетащи окошко наверх к Dynamic Island, растяни двумя пальцами.<br>
+      4. Включи запись в Камере и нажми ▶︎ в окошке.<br>
+      Здесь текст едет с постоянной скоростью: по голосу поверх чужой камеры iPhone слушать не даёт.</div>
+    <video id="pipVid" playsinline muted style="width:100%;border-radius:12px;background:#000;display:block;margin-bottom:10px"></video>
+    <div id="pipInfo" class="hint" style="margin:0 0 10px"></div>
+    <div class="set"><label>Скорость окошка <em id="pipRateV"></em></label>
+      <div class="sp" style="justify-content:center;background:var(--panel2)"><button id="pipSlower">−</button><span id="pipRate">1.0</span><button id="pipFaster">+</button></div>
+      <div class="hint">Меняет скорость уже готового окошка, переделывать не нужно. Скорость при подготовке берётся из кнопок − + на экране съёмки.</div></div>
+    <div class="edbar">
+      <button class="btn" id="pipMake">Подготовить</button>
+      <button class="btn red" id="pipOpen" disabled style="opacity:.4">Открыть окошко</button>
+    </div>
   </div>
 </div>
 
@@ -225,8 +255,8 @@ $('#list').addEventListener('click', e => {
 });
 $('#newBtn').onclick = () => { const s = {id: Date.now().toString(36), title:'', text:''}; scripts.unshift(s); openEditor(s); };
 
-function words(t){ return (t.trim().match(/\S+/g) || []).length; }
-function updCount(){ const w = words($('#edText').value); $('#edCount').textContent = `${w} слов · примерно ${Math.max(1, Math.round(w/2.3))} с речи`; }
+function countWords(t){ return (t.trim().match(/\S+/g) || []).length; }
+function updCount(){ const w = countWords($('#edText').value); $('#edCount').textContent = `${w} слов · примерно ${Math.max(1, Math.round(w/2.3))} с речи`; }
 function openEditor(s){ cur = s; $('#edTitle').value = s.title; $('#edText').value = s.text; updCount(); show('editor'); }
 function commitEditor(){ cur.title = $('#edTitle').value.trim(); cur.text = $('#edText').value; saveScripts(); }
 $('#edText').oninput = updCount;
@@ -235,7 +265,7 @@ $('#edDel').onclick = () => { if(!confirm('Удалить этот текст?')
 $('#edGo').onclick = () => { commitEditor(); renderList(); startStage(cur); };
 
 /* ---------- настройки ---------- */
-const DEF = {mode:'auto', speed:8, sens:10, font:34, width:62, lines:4, top:8, shade:45, cam:'user', q:'1080', cd:'3', flip:'0'};
+const DEF = {mode:'words', speed:8, sens:10, font:34, width:62, lines:4, top:8, shade:45, cam:'user', q:'1080', cd:'3', flip:'0'};
 const S = Object.assign({}, DEF, store.get('settings', {}));
 function saveS(){ store.set('settings', S); }
 
@@ -251,7 +281,7 @@ document.querySelectorAll('#settings .seg').forEach(g => {
     const b = e.target.closest('button'); if(!b) return;
     const old = S[k]; S[k] = b.dataset.v; saveS(); paint(); applyLayout();
     if((k === 'cam' || k === 'q') && old !== S[k]) startCamera();
-    if(k === 'mode') { velocity = 0; setPlaying(S.mode === 'voice' ? playing : playing); }
+    if(k === 'mode') { velocity = 0; S.mode === 'words' ? startRecog() : stopRecog(); }
   };
 });
 
@@ -274,7 +304,7 @@ function applyLayout(){
   mark.style.width = (w + 22) + 'px';
   $('#spd').textContent = S.speed;
   $('#sensRow').style.display = S.mode === 'voice' ? '' : 'none';
-  $('#lvl').classList.toggle('on', S.mode === 'voice' && stageOn);
+  $('#lvl').classList.toggle('on', (S.mode === 'voice' || S.mode === 'words') && stageOn);
   $('#lvl s').style.bottom = (thresholdPct()) + '%';
   $('#cam').classList.toggle('mirror', S.cam === 'user');
   $('#cam').classList.toggle('off', S.cam === 'off');
@@ -313,9 +343,13 @@ function loop(t){
     if(S.mode === 'auto') target = pxPerSec();
     else if(S.mode === 'voice') target = speaking() ? pxPerSec() : 0;
   }
-  velocity += (target - velocity) * Math.min(1, dt * (target ? 6 : 10));
-  if(Math.abs(velocity) < 0.5 && !target) velocity = 0;
-  if(velocity){ y = Math.min(maxY(), y + velocity * dt); render(); }
+  if(S.mode === 'words'){
+    if(!dragging && Math.abs(wordY - y) > 0.5){ y += (wordY - y) * Math.min(1, dt * 5); render(); }
+  } else {
+    velocity += (target - velocity) * Math.min(1, dt * (target ? 6 : 10));
+    if(Math.abs(velocity) < 0.5 && !target) velocity = 0;
+    if(velocity){ y = Math.min(maxY(), y + velocity * dt); render(); }
+  }
   meterTick();
   if(recording) $('#timer').textContent = fmt((Date.now() - recStart) / 1000);
   requestAnimationFrame(loop);
@@ -332,7 +366,7 @@ win.addEventListener('pointermove', e => {
   if(Math.abs(d) > 6) moved = true;
   if(moved){ y = Math.max(0, Math.min(maxY(), dStartPos + d)); render(); }
 });
-const endDrag = () => { if(!dragging) return; dragging = false; if(!moved) setPlaying(!playing); };
+const endDrag = () => { if(!dragging) return; dragging = false; if(!moved) setPlaying(!playing); else syncPosToY(); };
 win.addEventListener('pointerup', endDrag); win.addEventListener('pointercancel', endDrag);
 
 $('#playBtn').onclick = () => setPlaying(!playing);
@@ -443,30 +477,223 @@ $('#saveBtn').onclick = async () => {
     try{ await navigator.share({files:[resultFile]}); }catch(e){}
   } else $('#dlBtn').click();
 };
-$('#againBtn').onclick = () => { $('#result').classList.remove('on'); $('#resVid').pause(); y = 0; render(); };
+$('#againBtn').onclick = () => { $('#result').classList.remove('on'); $('#resVid').pause(); y = 0; resetPos(); render(); };
+
+/* ---------- по словам: распознавание речи ---------- */
+let words = [], spans = [], pos = 0, wordY = 0, dimTo = 0, recog = null, recogOn = false, recogDead = false;
+const norm = w => w.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
+function setText(t){
+  words = [];
+  $('#txt').innerHTML = t.split(/(\s+)/).map(p => {
+    if(!p || /^\s+$/.test(p)) return esc(p);
+    words.push(norm(p)); return `<span class="w">${esc(p)}</span>`;
+  }).join('');
+  spans = [...$('#txt').querySelectorAll('.w')];
+  resetPos();
+}
+function resetPos(){ pos = 0; wordY = 0; dimTo = 0; spans.forEach(s => s.classList.remove('rd')); }
+function lev(a, b){
+  if(Math.abs(a.length - b.length) > 2) return 9;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for(let i = 1; i <= a.length; i++){
+    const cur = [i];
+    for(let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function same(a, b){
+  if(!a || !b) return false;
+  if(a === b) return true;
+  if(a.length <= 2 || b.length <= 2) return false;
+  if(a.length >= 4 && b.length >= 4 && a.slice(0, 4) === b.slice(0, 4)) return true;   // окончания разные — слово то же
+  return lev(a, b) <= (Math.max(a.length, b.length) >= 6 ? 2 : 1);
+}
+// где в тексте закончились последние услышанные слова
+function locate(heard){
+  let best = -1, bestScore = 0;
+  const from = Math.max(0, pos - 2), to = Math.min(words.length - 1, pos + 40);
+  for(let j = from; j <= to; j++){
+    if(!same(heard[heard.length - 1], words[j]) && !same(heard[heard.length - 2], words[j])) continue;
+    let k = heard.length - 1, i = j, score = 0, steps = 0;
+    while(k >= 0 && i >= 0 && steps < 7){
+      if(same(heard[k], words[i])){ score += Math.min(3, words[i].length / 3); k--; i--; }
+      else if(i > 0 && same(heard[k], words[i-1])) i--;
+      else k--;
+      steps++;
+    }
+    score -= (j - pos) * 0.04;                                   // при равенстве — ближе к текущему месту
+    if(score > bestScore){ bestScore = score; best = j; }
+  }
+  return bestScore >= 1.6 ? best : -1;
+}
+function moveTo(p){
+  pos = Math.max(0, Math.min(words.length, p));
+  for(let i = dimTo; i < pos; i++) spans[i].classList.add('rd');
+  for(let i = pos; i < dimTo; i++) spans[i].classList.remove('rd');
+  dimTo = pos;
+  const s = spans[Math.min(pos, spans.length - 1)];
+  if(s) wordY = Math.min(maxY(), Math.max(0, s.offsetTop - 4));
+}
+function syncPosToY(){
+  let i = spans.findIndex(s => s.offsetTop - 4 >= y - 2);
+  moveTo(i < 0 ? spans.length : i); wordY = y;
+}
+function startRecog(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!stageOn || S.mode !== 'words' || recogOn) return;
+  if(!SR || recogDead){ noRecog(); return; }
+  recog = new SR();
+  recog.lang = 'ru-RU'; recog.continuous = true; recog.interimResults = true; recog.maxAlternatives = 1;
+  recog.onresult = e => {
+    if(!playing) return;
+    let t = '';
+    for(let i = Math.max(0, e.results.length - 3); i < e.results.length; i++) t += e.results[i][0].transcript + ' ';
+    const heard = t.split(/\s+/).map(norm).filter(Boolean).slice(-8);
+    if(!heard.length) return;
+    const j = locate(heard);
+    if(j >= 0 && j + 1 > pos - 2) moveTo(j + 1);
+  };
+  recog.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ recogDead = true; noRecog(); } };
+  recog.onend = () => { recogOn = false; if(stageOn && S.mode === 'words' && !recogDead) setTimeout(startRecog, 150); };
+  try{ recog.start(); recogOn = true; }catch(e){ recogOn = false; }
+}
+function stopRecog(){ if(recog){ recog.onend = null; try{ recog.abort(); }catch(e){} } recog = null; recogOn = false; }
+function noRecog(){
+  S.mode = 'voice';
+  document.querySelectorAll('#settings .seg[data-k=mode] button').forEach(b => b.classList.toggle('on', b.dataset.v === 'voice'));
+  applyLayout();
+  const m = $('#msg'); m.innerHTML = 'Распознавание речи тут недоступно — включил режим «Громкость».<br>Проверь: Настройки → Siri → «Слушать», и интернет.'; m.classList.add('on');
+  setTimeout(() => m.classList.remove('on'), 5000);
+}
+
+/* ---------- окошко поверх Камеры (картинка в картинке) ---------- */
+const pipVid = $('#pipVid');
+let pipUrl = null, pipRate = 1, making = false;
+const RENDER_X = 2;                                            // пишем вдвое быстрее, играем вдвое медленнее
+function pipShowRate(){ $('#pipRate').textContent = pipRate.toFixed(1); $('#pipRateV').textContent = '×' + pipRate.toFixed(1); pipVid.playbackRate = pipRate / RENDER_X; }
+$('#pipGo').onclick = () => { $('#settings').classList.remove('on'); $('#pipSheet').classList.add('on'); pipShowRate(); };
+$('#pipClose').onclick = () => $('#pipSheet').classList.remove('on');
+$('#pipSlower').onclick = () => { pipRate = Math.max(0.5, +(pipRate - 0.1).toFixed(1)); pipShowRate(); };
+$('#pipFaster').onclick = () => { pipRate = Math.min(2.5, +(pipRate + 0.1).toFixed(1)); pipShowRate(); };
+
+function wrapLines(ctx, text, maxW){
+  const out = [];
+  text.split('\n').forEach(par => {
+    if(!par.trim()){ if(out.length && out[out.length-1] !== '') out.push(''); return; }
+    let line = '';
+    par.split(/\s+/).filter(Boolean).forEach(w => {
+      const t = line ? line + ' ' + w : w;
+      if(ctx.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t;
+    });
+    if(line) out.push(line);
+  });
+  return out;
+}
+$('#pipMake').onclick = async () => {
+  if(making) return;
+  const W = 960, H = 360, F = 78, LH = 98, TOP = 22;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.font = `650 ${F}px -apple-system, system-ui, sans-serif`;
+  const lines = wrapLines(ctx, cur.text.trim() || ' ', W - 60);
+  const lps = S.speed * 0.138;                                  // та же скорость, что на экране съёмки
+  const LEAD = 3, TAIL = 2, T = LEAD + lines.length / lps + TAIL;
+  const draw = vt => {
+    const off = Math.max(0, Math.min(lines.length, (vt - LEAD) * lps)) * LH;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.font = `650 ${F}px -apple-system, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const first = Math.floor(off / LH);
+    for(let i = Math.max(0, first - 1); i < Math.min(lines.length, first + 5); i++){
+      const yy = TOP + i * LH - off;
+      const a = yy < TOP - 4 ? Math.max(0, 1 + (yy - TOP) / LH) * 0.5 : (yy < TOP + LH * 0.6 ? 1 : Math.max(0.15, 0.75 - (yy - TOP) / H * 0.6));
+      ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillText(lines[i], W / 2, yy);
+    }
+    ctx.fillStyle = '#ff3b30';
+    ctx.beginPath(); ctx.moveTo(6, TOP + LH/2 - 12); ctx.lineTo(22, TOP + LH/2); ctx.lineTo(6, TOP + LH/2 + 12); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(W - 6, TOP + LH/2 - 12); ctx.lineTo(W - 22, TOP + LH/2); ctx.lineTo(W - 6, TOP + LH/2 + 12); ctx.fill();
+  };
+  draw(0);
+  if(!c.captureStream || !window.MediaRecorder){ $('#pipInfo').textContent = 'Этот браузер не умеет готовить окошко.'; return; }
+  making = true;
+  const btn = $('#pipMake'); btn.disabled = true; $('#pipOpen').disabled = true; $('#pipOpen').style.opacity = .4;
+  const cs = c.captureStream(60);
+  const mime = pickMime().replace(/;codecs=.*$/, '');
+  let r; try{ r = new MediaRecorder(cs, mime ? {mimeType: mime, videoBitsPerSecond: 3e6} : {videoBitsPerSecond: 3e6}); }catch(e){ r = new MediaRecorder(cs); }
+  const ch = [];
+  r.ondataavailable = e => { if(e.data && e.data.size) ch.push(e.data); };
+  const done = new Promise(res => r.onstop = res);
+  r.start(500);
+  const t0 = performance.now(), realT = T / RENDER_X;
+  await new Promise(res => {
+    const step = () => {
+      const el = (performance.now() - t0) / 1000;
+      draw(el * RENDER_X);
+      btn.textContent = `Готовлю… ${Math.min(100, Math.round(el / realT * 100))}%`;
+      if(el < realT) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+  r.stop(); await done; cs.getTracks().forEach(t => t.stop());
+  if(pipUrl) URL.revokeObjectURL(pipUrl);
+  pipUrl = URL.createObjectURL(new Blob(ch, {type: (r.mimeType || 'video/mp4').split(';')[0]}));
+  pipVid.src = pipUrl; pipVid.load(); pipShowRate();
+  $('#pipInfo').textContent = `Окошко готово: ${lines.length} строк, около ${fmt(T / pipRate)} при скорости ×${pipRate.toFixed(1)}.`;
+  btn.textContent = 'Подготовить заново'; btn.disabled = false; making = false;
+  $('#pipOpen').disabled = false; $('#pipOpen').style.opacity = 1;
+};
+$('#pipOpen').onclick = async () => {
+  if(!pipUrl) return;
+  try{
+    stopRecog(); stopStream();                                 // освобождаем камеру для родного приложения
+    pipVid.currentTime = 0; await pipVid.play(); pipShowRate();
+    if(pipVid.requestPictureInPicture && document.pictureInPictureEnabled !== false) await pipVid.requestPictureInPicture();
+    else if(pipVid.webkitSetPresentationMode) pipVid.webkitSetPresentationMode('picture-in-picture');
+    setTimeout(() => { pipVid.pause(); pipVid.currentTime = 0; }, 300);
+    $('#pipInfo').textContent = 'Окошко открыто. Смахни домой → Камера. Нажми ▶︎ в окошке, когда начнёшь говорить.';
+  }catch(e){
+    $('#pipInfo').textContent = 'Не удалось открыть окошко: ' + (e.message || e) + '. Открой приложение с иконки на экране «Домой» или в Safari.';
+  }
+};
+pipVid.addEventListener('ratechange', () => {});
+pipVid.addEventListener('leavepictureinpicture', () => { if(stageOn && !stream) startCamera(); });
 
 /* ---------- вход/выход ---------- */
 let wake = null;
 async function startStage(s){
   cur = s;
-  $('#txt').textContent = s.text.trim() || '(пустой текст)';
+  setText(s.text.trim() || '(пустой текст)');
   y = 0; velocity = 0; setPlaying(false); stageOn = true; lastT = 0;
   show('stage'); applyLayout();
   $('#settings').classList.remove('on'); $('#result').classList.remove('on');
   try{ wake = await navigator.wakeLock.request('screen'); }catch(e){}
   requestAnimationFrame(loop);
   await startCamera();
+  if(S.mode === 'words') startRecog();
 }
-$('#exitBtn').onclick = () => {
+function exitStage(){
   if(recording){ if(!confirm('Идёт запись. Остановить и выйти?')) return; rec.onstop = null; rec.stop(); recording = false; $('#rec').classList.remove('on'); $('#timer').classList.remove('on'); }
-  stageOn = false; stopStream(); setPlaying(false);
+  stageOn = false; stopRecog(); stopStream(); setPlaying(false);
   try{ wake && wake.release(); }catch(e){}
+  $('#settings').classList.remove('on'); $('#result').classList.remove('on'); $('#pipSheet').classList.remove('on');
   show('home'); renderList();
-};
+}
+$('#exitBtn').onclick = exitStage;
+$('#menuBtn').onclick = exitStage;
+$('#resMenu').onclick = () => { $('#resVid').pause(); exitStage(); };
+$('#resClose').onclick = () => $('#againBtn').click();
+$('#edDone').onclick = () => document.activeElement && document.activeElement.blur();
+// тап по пустому месту закрывает открытый лист
+$('#stage').addEventListener('pointerdown', e => {
+  if(e.target.closest('.sheet') || e.target.closest('button')) return;
+  const open = document.querySelector('#stage .sheet.on');
+  if(open && open.id !== 'result'){ open.classList.remove('on'); e.stopPropagation(); }
+}, true);
 document.addEventListener('visibilitychange', async () => {
   if(document.visibilityState === 'visible' && stageOn){
     try{ wake = await navigator.wakeLock.request('screen'); }catch(e){}
-    if(!recording && (!stream || stream.getTracks().some(t => t.readyState === 'ended'))) startCamera();
+    if(!recording && (!stream || stream.getTracks().some(t => t.readyState === 'ended'))) await startCamera();
+    if(S.mode === 'words') startRecog();
   }
 });
 
